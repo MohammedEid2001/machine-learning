@@ -39,15 +39,16 @@ feature_columns = [
     "year4"
 ]
 target_column = "yield_t_ha"
-train_df = df[df["year"] <= 2007].copy()
-
+#train_df = df[df["year"] <= 2007].copy()
+train_df = df[df["year"] <= 2010].copy()
 """
 val_df = df[
     (df["year"] >= 2004) &
     (df["year"] <= 2007)
 ].copy()
 """
-test_df = df[df["year"] >= 2008].copy()
+#test_df = df[df["year"] >= 2008].copy()
+test_df = df[df["year"] >= 2018].copy()
 X_train = train_df[feature_columns].to_numpy()
 y_train = train_df[target_column].to_numpy()
 

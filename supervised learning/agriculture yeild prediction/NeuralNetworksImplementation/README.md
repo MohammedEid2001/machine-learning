@@ -1,51 +1,48 @@
-# Corn Yield Prediction using a Multi-Layer Neural Network (TensorFlow/Keras)
+# Corn Yield Prediction: From TensorFlow to a Custom NumPy Neural Network
 
 ## Overview
-This project builds upon the previous agricultural machine learning work, transitioning from a basic linear regression model to a Multi-Layer Neural Network implemented using TensorFlow and Keras. Following Andrew Ng’s  machine learning development Course 2, this project focuses heavily on data splitting, diagnosing bias and variance, hyperparameter tuning, and preventing data leakage.
+This project explores agricultural machine learning through two lenses:
+1. **Library based exploration (TensorFlow/Keras):** Focused on chronological data splitting, diagnosing bias and variance, hyperparameter tuning ($\lambda$), and preventing data leakage on historical weather and corn yield data to compare fully against other library based algorithms (the XGBoost and LinearRegression implementations on other parts of the project).
+2. **From scratch implementation (NumPy):** Built entirely from the ground up without deep learning libraries to gain a deep mathematical intuition of how neural networks work under the hood (forward propagation, backpropagation, gradients, and parameter updates).
 
 ---
 
-## Dataset and Leakage-Free Splitting
-To handle time-series agricultural and weather data properly without leaking future trends into the past, a strict 3-way(60/20/20) split was implemented:
-* Training Set: Historical data up to 2010 (used to fit model weights $w$ and $b$).
-* Cross-Validation (CV) Set: Years 2011–2017 (used for architecture decisions and hyperparameter tuning).
-* Test Set: Years 2018–2024 (locked away for a single, final unbiased evaluation).
-
-Feature Scaling: Z-score standardization (mean and standard deviation) was computed strictly on the training set and applied to the CV and test sets to prevent data leakage.
-
----
-
-## The Iterative Development Journey & Troubleshooting
-
-### 1. Diagnosing High Variance (Overfitting)
-an initial deeper network architecture (25 $\rightarrow$ 15 units) produced very low training loss, but a massive cross validation loss ($J_{cv} \gg J_{train}$).Which was a case of high variance (overfitting) indicated that the network was memorizing training noise rather than learning generalizable weather patterns.
-
-### 2. Architectural Refinement & Regularization Sweep ($\lambda$)
-* Architecture: i simplified the network layers down to a 16 -> 8 structure to restrict its capacity to overfit on tabular agricultural data.
-* Regularization Sweep: i executed a comprehensive for loop testing multiple L2 regularization ($\lambda$) values. 
-* Reproducibility and Weight Locking: To solve the challenge of random weight re-initialization causing unstable variations across runs, i implemented a custom seed for reproducebility between the runs , as well as a checkpoint method using model.get_weights() to instantly capture and lock in the exact best weights the millisecond lowest CV loss was achieved.
+## Part 1: Custom Neural Network from Scratch (`NeuralNetworkScratch`)
+To truly understand the mechanics of neural networks, a custom class was implemented in `neural_network_scratch.py` featuring:
+* **Dynamic Layer Architecture:** Supports dynamic layer configurations ( input $\rightarrow$ hidden layers $\rightarrow$ output).
+* **Activation Functions & Derivatives:** Implemented a custom forward passes and analytical derivatives for **ReLU** and **Linear** activations.
+* **Smart Weight Initialization:** Uses **He initialization** for ReLU layers and **Xavier-style** scaling for linear output layers to control variance.
+* **Forward Pass & Caching:** Stores intermediate pre-activations ($Z$) and activations ($A$) in a cache dictionary to prepare for gradient computation.
+* **Manual Backpropagation:** Computes partial derivatives step by step from the output layer back to the input, calculating weight gradients ($dW$) and bias gradients ($db$).
+* **Gradient Descent Optimization:** Updates network weights and biases iteratively using full-batch gradient descent.
 
 ---
 
-## Final Model Results & Linear Regression Comparison
+## Part 2: Dataset & Leakage-Free Splitting
+To handle time series agricultural and weather data properly without leaking future trends into the past, a strict chronological split was maintained across experiments:
+* **Training Set:** Historical data up to 2010 (used to fit model weights $w$ and $b$).
+* **Cross-Validation / Test Sets:** Used for evaluating generalization on unseen years.
+* **Feature Scaling:** Z-score standardization (mean and standard deviation) computed strictly on the training set and applied downstream to prevent data leakage.
 
-* Neural Network Test Performance:
-  * Test MAE: 0.9942 tonnes/hectare
-  * Test RMSE: 1.2100 tonnes/hectare
+---
 
-* Updated Data Split Experiment (Linear / Ridge Model):
-  When adjusting the temporal splits in the first linear regression code(to test with common ground for both neural network and linear regression methods) to Train (up to 2010), CV (2011–2017), and Test (2018 and above), the linear-based pipeline achieved a Test MAE of 1.367 and a Test RMSE of 1.69, showing strong predictive stability across different historical validation windows, and slightly worse results that what achieved from the neural network approach .
+## Code Architecture
+* `neural_network_scratch.py`: Contains the core `NeuralNetworkScratch` class, activation functions, loss computation (MSE), backpropagation logic, and training loop (`fit`).
+* `testing_scratch_code.py`: Script that loads the corn yield dataset, applies feature standardization, initializes the custom scratch network (`[5, 8, 4, 1]`), trains it over 1,000 epochs, and evaluates training/testing performance.
 
 ---
 
 ## Key Learnings & Takeaways
-* Tabular Data Dynamics: Deep neural networks on small tabular datasets require careful architecture downsizing and regularization to prevent catastrophic high variance.
-* Hyperparameter Tuning Workflow: Tuning $\lambda$ via a validation loop is critical for finding the sweet spot between underfitting and overfitting.
-* Reproducibility Control: Saving model weights programmatically in loops ensures that hyperparameter search results can be deterministically verified and deployed.
+* **Mechanics of Backpropagation:** Implementing chain rule derivative calculations manually clarified how error signals propagate backward through weight matrices.
+* **Tabular Data Dynamics:** Building networks from scratch highlighted the importance of proper scaling and learning rate selection to avoid exploding or vanishing gradients.
+* **Bridging Theory and Libraries:** Transitioning from custom NumPy code to TensorFlow/Keras provideed a deep appreciation for automated differentiation and optimized hardware execution.
 
 ---
 
 ## How to Run
-`bash
-pip install -r requirements.txt
-python neural_net_model.py
+To run the custom scratch implementation:
+```bash
+python testing_scratch_code.py
+
+to run the library version
+python main.py

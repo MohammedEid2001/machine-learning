@@ -24,7 +24,7 @@ This project was developed while studying the classification chapter of *Machine
 | Best model test F1-score | **94.33%** |
 | Best model test ROC-AUC | **0.9896** |
 
-**Main notebook:** `classifier(1).ipynb`
+**Main notebook:** `classifier.ipynb`
 
 ## Dataset
 
